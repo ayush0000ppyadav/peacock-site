@@ -1,0 +1,538 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PEACOCK — Cinematic Prompt Library</title>
+<meta name="description" content="Websites that open in full colour. A cinematic prompt library inspired by the Indian peacock.">
+<meta property="og:title" content="PEACOCK — Cinematic Prompt Library">
+<meta property="og:description" content="Pick a template. Paste the prompt. Open it in full colour.">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+
+
+:root { --bg: #E2E8E1; --paper: #F3F0E7; --ink: #10201F; --ink-2: #2E3D3A; --ink-3: #4E5E58; --line: rgba(16,32,31,.14); --ghost: #AEB7AD; --orange: #B8862A; --gold: #B8862A; --gold-2: #E2B85A; --cobalt: #1F55A8; --light-card: rgba(255,255,255,.45); --shadow: 0 20px 50px rgba(16,32,31,.18); --diagram-line: rgba(255,255,255,.12); --diagram-label: #7F9893; --eye-core: #0B2550; --orange-2: #E2B85A; --teal: #1F55A8; --emerald: #0E7A5F; --panel: #0F1D1C; --panel-2: #172A28; --serif: "Instrument Serif", Georgia, serif; --sans: "Manrope", system-ui, sans-serif; --mono: "JetBrains Mono", ui-monospace, monospace; --ease: cubic-bezier(.2,.7,.1,1); }
+
+* { box-sizing: border-box; margin: 0px; padding: 0px; }
+
+html, body { height: 100%; }
+
+body { background: var(--bg); color: var(--ink); font-family: var(--sans); -webkit-font-smoothing: antialiased; overflow-x: hidden; }
+
+a { color: inherit; text-decoration: none; }
+
+.hero { position: relative; min-height: 100svh; overflow: hidden; isolation: isolate; background: var(--bg); }
+
+.hero video { position: absolute; inset: 0px; width: 100%; height: 100%; object-fit: cover; z-index: 0; }
+
+.hero::after { content: ""; position: absolute; inset: 0px; z-index: 1; pointer-events: none; background: linear-gradient(90deg, color-mix(in srgb,var(--bg) 82%, transparent) 0%, color-mix(in srgb,var(--bg) 40%, transparent) 30%, transparent 44%),
+      linear-gradient(270deg, color-mix(in srgb,var(--bg) 70%, transparent) 0%, transparent 34%),
+      linear-gradient(180deg, color-mix(in srgb,var(--bg) 62%, transparent) 0%, transparent 13%),
+      linear-gradient(180deg, transparent 70%, color-mix(in srgb,var(--bg) 55%, transparent) 100%); }
+
+.ghost { position: absolute; left: 50%; top: 20vh; transform: translateX(-50%); z-index: 2; pointer-events: none; white-space: nowrap; font-family: var(--serif); line-height: 0.8; font-size: clamp(90px, 14.5vw, 270px); font-weight: 400; color: var(--ghost); mix-blend-mode: darken; text-transform: uppercase; letter-spacing: 0.01em; padding-bottom: 0.12em; mask-image: linear-gradient(rgb(0, 0, 0) 0%, rgb(0, 0, 0) 78%, rgba(0, 0, 0, 0.6) 92%, rgba(0, 0, 0, 0.35) 100%); opacity: 0; transition: opacity 1.6s var(--ease), letter-spacing 2.4s var(--ease); }
+
+.ghost em { font-style: italic; }
+
+.is-playing .ghost, .is-revealed .ghost { opacity: 1; letter-spacing: -0.02em; }
+
+.hero.is-fanned .ghost { opacity: 0; transition: opacity 1.4s var(--ease); }
+
+nav { position: relative; z-index: 5; display: flex; align-items: center; justify-content: space-between; padding: 26px clamp(16px, 3.2vw, 48px); }
+
+.brand { display: flex; align-items: center; gap: 10px; font-weight: 700; letter-spacing: 0.22em; font-size: 15px; }
+
+.brand svg { width: 26px; height: 26px; }
+
+.links { display: flex; gap: clamp(20px, 3vw, 44px); font-family: var(--mono); font-size: 11px; letter-spacing: 0.16em; color: var(--ink-3); }
+
+.links a:first-child { color: var(--ink); }
+
+.links a:hover { color: var(--ink); }
+
+.nav-cta { display: flex; align-items: center; gap: 20px; font-family: var(--mono); font-size: 11px; letter-spacing: 0.14em; }
+
+.pill-dark { background: var(--panel); color: rgb(234, 241, 238); padding: 12px 18px; border-radius: 999px; font-weight: 500; font-family: var(--sans); letter-spacing: 0.08em; font-size: 11px; }
+
+.copy { position: absolute; z-index: 5; left: clamp(16px, 4vw, 64px); top: 50%; transform: translateY(-38%); margin-top: 76px; max-width: 470px; }
+
+.eyebrow { font-family: var(--mono); font-size: 11px; letter-spacing: 0.2em; color: var(--ink-3); display: flex; align-items: center; gap: 10px; }
+
+.eyebrow::before { content: ""; width: 28px; height: 1px; background: currentcolor; }
+
+h1 { font-family: var(--serif); font-weight: 400; font-size: clamp(44px, 5vw, 76px); line-height: 0.95; letter-spacing: -0.02em; margin: 18px 0px; }
+
+h1 em { color: var(--teal); }
+
+.lede { font-size: 15px; line-height: 1.55; color: var(--ink-2); max-width: 360px; }
+
+.actions { display: flex; align-items: center; gap: 22px; margin-top: 28px; }
+
+.btn { display: inline-flex; align-items: center; gap: 10px; background: linear-gradient(180deg,var(--orange-2),var(--orange)); color: rgb(42, 29, 5); font-weight: 600; font-size: 14px; padding: 13px 20px 13px 22px; border-radius: 999px; box-shadow: rgba(255, 255, 255, 0.5) 0px 1px 0px inset, rgba(184, 134, 42, 0.7) 0px 10px 24px -10px; transition: transform .3s var(--ease); }
+
+.btn:hover { transform: translateY(-2px); }
+
+.btn span { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: rgba(42, 29, 5, 0.14); }
+
+.link { font-size: 14px; font-weight: 500; border-bottom: 1px solid var(--line); padding-bottom: 3px; }
+
+.side { position: absolute; z-index: 5; right: clamp(16px, 4vw, 64px); top: 50%; transform: translateY(-44%); margin-top: 76px; width: min(400px, 34vw); }
+
+.trust { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; font-family: var(--mono); font-size: 10px; letter-spacing: 0.16em; color: var(--ink-3); }
+
+.faces { display: flex; }
+
+.faces i { width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--bg); margin-left: -7px; }
+
+.faces i:first-child { margin-left: 0px; }
+
+.faces i:nth-child(1) { background: linear-gradient(135deg, rgb(31, 85, 168), rgb(94, 143, 224)); }
+
+.faces i:nth-child(2) { background: linear-gradient(135deg, rgb(184, 134, 42), rgb(241, 213, 138)); }
+
+.faces i:nth-child(3) { background: linear-gradient(135deg, rgb(14, 122, 95), rgb(71, 194, 154)); }
+
+.faces i:nth-child(4) { background: linear-gradient(135deg, rgb(107, 120, 118), rgb(201, 210, 206)); }
+
+.cards { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+
+.card { background: linear-gradient(180deg,var(--panel-2),var(--panel)); color: rgb(220, 231, 227); border-radius: 18px; padding: 10px 10px 14px; box-shadow: rgba(10, 20, 20, 0.55) 0px 30px 60px -30px; border: 1px solid rgba(255, 255, 255, 0.06); }
+
+.card:nth-child(2) { transform: translateY(18px); }
+
+.card-top { display: flex; justify-content: space-between; font-family: var(--mono); font-size: 9px; letter-spacing: 0.14em; color: rgb(143, 165, 160); padding: 2px 4px 8px; }
+
+.thumb { position: relative; aspect-ratio: 1 / 1; border-radius: 11px; overflow: hidden; background: radial-gradient(120% 90% at 30% 20%, rgb(94, 143, 224) 0%, rgb(31, 85, 168) 45%, rgb(11, 37, 80) 100%); }
+
+.card:nth-child(2) .thumb { background: radial-gradient(120% 90% at 70% 30%, rgb(71, 194, 154) 0%, rgb(14, 122, 95) 45%, rgb(6, 53, 42) 100%); }
+
+.thumb canvas { position: absolute; inset: 0px; width: 100%; height: 100%; opacity: 0; transform: scale(1.08); transition: opacity .8s var(--ease),transform 1.6s var(--ease); }
+
+.thumb canvas.is-ready { opacity: 1; }
+
+.is-revealed .thumb canvas { transform: scale(1); }
+
+.thumb::after { content: ""; position: absolute; inset: 0px; background: linear-gradient(transparent 45%, rgba(8, 18, 17, 0.6)); }
+
+.thumb p { z-index: 1; }
+
+.thumb p { position: absolute; left: 10px; bottom: 9px; right: 10px; font-size: 11px; line-height: 1.3; font-weight: 600; color: rgb(255, 255, 255); text-shadow: rgba(0, 0, 0, 0.45) 0px 1px 8px; }
+
+.stat { font-family: var(--serif); font-size: 36px; line-height: 1; margin: 14px 4px 10px; color: rgb(242, 246, 244); }
+
+.dots { display: flex; gap: 4px; padding: 0px 4px; }
+
+.dots b { width: 5px; height: 5px; border-radius: 50%; background: rgb(67, 96, 91); }
+
+.dots b:first-child { background: var(--orange); }
+
+.strip { position: absolute; z-index: 5; left: 0px; right: 0px; bottom: 0px; display: flex; justify-content: space-between; align-items: center; padding: 18px clamp(16px, 3.2vw, 48px); font-family: var(--mono); font-size: 10px; letter-spacing: 0.18em; color: var(--ink-3); }
+
+.strip .latin { font-style: italic; font-family: var(--serif); font-size: 15px; letter-spacing: 0px; color: var(--ink-2); margin-left: 8px; }
+
+.tap-play { position: absolute; z-index: 6; left: 50%; top: 50%; transform: translate(-50%, -50%); background: rgba(16, 32, 31, 0.82); color: rgb(234, 241, 238); border: 0px; border-radius: 999px; padding: 14px 22px; font: 600 13px/1 var(--sans); letter-spacing: 0.06em; cursor: pointer; }
+
+.replay { background: rgba(255, 255, 255, 0.55); backdrop-filter: blur(8px); border: 1px solid var(--line); border-radius: 999px; padding: 8px 14px; font: inherit; color: var(--ink-2); cursor: pointer; }
+
+.rv { opacity: 0; translate: 0px 18px; filter: blur(6px); transition: opacity .9s var(--ease), translate .9s var(--ease), filter .9s var(--ease); transition-delay: calc(var(--d,0) * 90ms); }
+
+.is-revealed .rv { opacity: 1; translate: 0px; filter: blur(0px); }
+
+@media (max-width: 900px) {
+  .links, .nav-cta > a:first-child { display: none; }
+  .pill-dark { white-space: nowrap; }
+  .ghost { top: 12vh; font-size: 22vw; }
+  .hero { display: flex; flex-direction: column; justify-content: flex-end; }
+  .copy, .side { position: relative; left: auto; right: auto; top: auto; transform: none; width: auto; max-width: none; margin: 0px 16px; }
+  .copy { margin-top: auto; padding-top: 46svh; }
+  .side { margin-top: 28px; margin-bottom: 84px; }
+  .card:nth-child(2) { transform: none; }
+  .hero::after { background: linear-gradient(180deg,transparent 30%,color-mix(in srgb,var(--bg) 88%,transparent) 62%); }
+  .strip .hide-sm { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rv, .ghost { transition: none; }
+}
+
+.notes { position: relative; background: linear-gradient(180deg,var(--bg) 0,var(--paper) 220px); padding: clamp(80px, 12vw, 160px) clamp(16px, 4vw, 64px) clamp(72px, 9vw, 120px); overflow: hidden; }
+
+.notes::before { content: ""; position: absolute; left: clamp(16px, 4vw, 64px); right: clamp(16px, 4vw, 64px); top: 0px; height: 1px; background: var(--line); }
+
+.n-head { display: grid; grid-template-columns: minmax(0px, 1.25fr) minmax(0px, 1fr); gap: clamp(24px, 5vw, 80px); align-items: end; max-width: 1320px; margin: 0px auto; }
+
+.n-kicker { font-family: var(--mono); font-size: 11px; letter-spacing: 0.2em; color: var(--ink-3); display: flex; gap: 14px; align-items: center; margin-bottom: 22px; }
+
+.n-kicker b { font-weight: 500; color: var(--orange); }
+
+.n-head h2 { font-family: var(--serif); font-weight: 400; font-size: clamp(40px, 5.2vw, 78px); line-height: 0.98; letter-spacing: -0.02em; }
+
+.n-head h2 em { color: var(--teal); }
+
+.n-head p { font-size: 16px; line-height: 1.65; color: var(--ink-2); max-width: 440px; padding-bottom: 8px; }
+
+.bento { display: grid; grid-template-columns: 1.35fr 1fr 1fr; grid-template-rows: auto auto; gap: 16px; max-width: 1320px; margin: clamp(48px, 6vw, 80px) auto 0px; }
+
+.tile { position: relative; border-radius: 22px; padding: 28px; border: 1px solid var(--line); background: rgba(255, 255, 255, 0.45); overflow: hidden; }
+
+.tile .idx { font-family: var(--mono); font-size: 10px; letter-spacing: 0.18em; color: var(--ink-3); }
+
+.tile h3 { font-family: var(--serif); font-weight: 400; font-size: clamp(26px, 2.3vw, 34px); line-height: 1.05; margin: 44px 0px 12px; letter-spacing: -0.01em; }
+
+.tile p { font-size: 14px; line-height: 1.6; color: var(--ink-2); max-width: 34ch; }
+
+.tile .lesson { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--line); font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.12em; color: var(--ink); }
+
+.tile .lesson span { color: var(--orange); }
+
+.tile.feature { grid-row: span 2; background: linear-gradient(170deg,var(--panel-2),var(--panel)); color: rgb(220, 231, 227); border-color: transparent; display: flex; flex-direction: column; min-height: 520px; }
+
+.tile.feature .idx { color: rgb(127, 152, 147); }
+
+.tile.feature p { color: rgb(169, 187, 182); }
+
+.tile.feature .lesson { color: rgb(234, 241, 238); border-color: rgba(255, 255, 255, 0.1); }
+
+.tile.feature h3 { color: rgb(242, 246, 244); font-size: clamp(30px, 3vw, 44px); }
+
+.dive { margin-top: auto; width: 100%; height: auto; display: block; }
+
+.dive .arc { stroke-dasharray: 640; stroke-dashoffset: 640; transition: stroke-dashoffset 2.2s var(--ease) .3s; }
+
+.dive .dot { opacity: 0; transition: opacity 0.4s 2.3s; }
+
+.in-view .dive .arc { stroke-dashoffset: 0; }
+
+.in-view .dive .dot { opacity: 1; }
+
+.tile.swatch .chip { display: flex; gap: 6px; margin-top: 22px; }
+
+.tile.swatch .chip i { flex: 1 1 0%; height: 44px; border-radius: 10px; }
+
+.tile.swatch .chip i:nth-child(1) { background: linear-gradient(135deg, rgb(11, 37, 80), rgb(31, 85, 168) 60%, rgb(110, 155, 232)); }
+
+.tile.swatch .chip i:nth-child(2) { background: linear-gradient(135deg, rgb(6, 53, 42), rgb(14, 122, 95) 60%, rgb(95, 209, 168)); }
+
+.tile.swatch .chip i:nth-child(3) { background: linear-gradient(135deg, rgb(107, 74, 18), rgb(184, 134, 42) 60%, rgb(241, 213, 138)); }
+
+.tile.wide { grid-column: span 2; display: grid; grid-template-columns: 1fr auto; gap: 28px; align-items: end; }
+
+.tile.wide h3 { margin-top: 36px; }
+
+.eye { width: 132px; height: 132px; }
+
+.specs { max-width: 1320px; margin: clamp(40px, 5vw, 64px) auto 0px; display: grid; grid-template-columns: repeat(4, 1fr); background: linear-gradient(170deg,var(--panel-2),var(--panel)); border-radius: 26px; overflow: hidden; box-shadow: rgba(10, 20, 20, 0.6) 0px 40px 80px -48px; }
+
+.spec { position: relative; padding: 26px 26px 24px; display: flex; flex-direction: column; min-height: 250px; color: rgb(220, 231, 227); }
+
+.spec + .spec { border-left: 1px solid rgba(255, 255, 255, 0.08); }
+
+.spec .k { max-width: none; font-family: var(--mono); font-size: 10px; letter-spacing: 0.18em; color: rgb(127, 152, 147); display: flex; justify-content: space-between; }
+
+.spec strong { display: block; margin-top: auto; font-family: var(--serif); font-weight: 400; font-size: clamp(48px, 5vw, 76px); line-height: 0.9; letter-spacing: -0.02em; color: rgb(242, 246, 244); }
+
+.spec strong em { font-size: 0.42em; color: var(--orange-2); margin-left: 6px; letter-spacing: 0px; }
+
+.spec > span:not(.k) { display: block; margin-top: 12px; font-size: 13px; line-height: 1.45; color: rgb(169, 187, 182); max-width: 24ch; }
+
+.viz { height: 44px; margin-top: 22px; display: flex; align-items: flex-end; }
+
+.ruler { width: 100%; height: 18px; background: repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.28) 0px, rgba(255, 255, 255, 0.28) 1px, transparent 1px, transparent calc(5%)); position: relative; }
+
+.ruler::after { content: ""; position: absolute; left: 0px; bottom: 0px; height: 3px; width: 0px; background: var(--orange); transition: width 1.6s var(--ease) .4s; }
+
+.in-view .ruler::after { width: 80%; }
+
+.spots { display: flex; gap: 6px; align-items: flex-end; }
+
+.spots i { width: 16px; height: 22px; border-radius: 50% / 60% 60% 40% 40%; background: radial-gradient(circle at 50% 55%, rgb(11, 37, 80) 0px, rgb(11, 37, 80) 22%, rgb(31, 85, 168) 23%, rgb(31, 85, 168) 40%, rgb(14, 122, 95) 41%, rgb(14, 122, 95) 62%, rgb(184, 134, 42) 63%, rgb(184, 134, 42) 100%); opacity: 0.25; animation: 2.4s ease-in-out 0s infinite normal none running spot; }
+
+.spots i:nth-child(2) { animation-delay: 0.25s; }
+
+.spots i:nth-child(3) { animation-delay: 0.5s; }
+
+.spots i:nth-child(4) { animation-delay: 0.75s; }
+
+.spots i:nth-child(5) { animation-delay: 1s; }
+
+.spots i:nth-child(6) { animation-delay: 1.25s; }
+
+@keyframes spot { 
+  50% { opacity: 1; }
+}
+
+.weigh { display: flex; align-items: flex-end; gap: 10px; font-family: var(--mono); font-size: 9px; letter-spacing: 0.14em; color: rgb(127, 152, 147); }
+
+.weigh i { display: block; border-radius: 50%; }
+
+.weigh .b { width: 26px; height: 26px; background: var(--orange); }
+
+.weigh .g { width: 30px; height: 30px; border: 1px dashed rgba(255, 255, 255, 0.4); }
+
+.prism { width: 100%; height: 14px; border-radius: 99px; background: linear-gradient(90deg, rgb(11, 37, 80), rgb(31, 85, 168), rgb(14, 122, 95), rgb(184, 134, 42), rgb(31, 85, 168), rgb(11, 37, 80)) 0% 0% / 300% 100%; animation: 6s linear 0s infinite normal none running shimmer; }
+
+@keyframes shimmer { 
+  100% { background-position: 300% 0px; }
+}
+
+.spec.big strong { font-style: italic; color: var(--orange-2); }
+
+.mini-dive { width: 100%; height: 44px; }
+
+.mini-dive path { stroke-dasharray: 260; stroke-dashoffset: 260; transition: stroke-dashoffset 1.8s var(--ease) .5s; }
+
+.in-view .mini-dive path { stroke-dashoffset: 0; }
+
+.n-cta { max-width: 1320px; margin: clamp(56px, 7vw, 96px) auto 0px; display: flex; justify-content: space-between; align-items: center; gap: 24px; flex-wrap: wrap; }
+
+.n-cta p { font-family: var(--serif); font-size: clamp(24px, 2.4vw, 34px); line-height: 1.15; }
+
+.n-cta p em { color: var(--teal); }
+
+.observe { opacity: 0; translate: 0px 28px; transition: opacity .9s var(--ease), translate .9s var(--ease), filter .9s var(--ease); transition-delay: calc(var(--n,0) * 80ms); }
+
+.observe.in-view { opacity: 1; translate: 0px; }
+
+@media (max-width: 900px) {
+  .n-head { grid-template-columns: 1fr; }
+  .bento { grid-template-columns: 1fr; }
+  .tile.feature { grid-row: auto; min-height: 440px; }
+  .tile.wide { grid-column: auto; grid-template-columns: 1fr; }
+  .eye { width: 96px; height: 96px; }
+  .specs { grid-template-columns: 1fr 1fr; }
+  .spec { min-height: 220px; padding: 22px 18px; }
+  .spec:nth-child(3) { border-left: 0px; }
+  .spec:nth-child(n+3) { border-top: 1px solid rgba(255, 255, 255, 0.08); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .prism, .spots i { animation: auto ease 0s 1 normal none running none; }
+  .spots i { opacity: 1; }
+  .ruler::after { width: 80%; }
+  .mini-dive path { stroke-dashoffset: 0; }
+  .observe { opacity: 1; translate: none; transition: none; }
+  .dive .arc { stroke-dashoffset: 0; }
+  .dive .dot { opacity: 1; }
+}
+dialog{border:1px solid var(--line);border-radius:22px;background:var(--paper);color:var(--ink);width:min(600px,calc(100% - 32px));padding:35px;box-shadow:var(--shadow);max-height:85svh;overflow:auto}dialog::backdrop{background:color-mix(in srgb,var(--ink) 45%,transparent);backdrop-filter:blur(8px)}.dialog-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:23px}.close{height:32px;width:32px;border:1px solid var(--line);border-radius:50%;background:transparent;color:var(--ink);font-size:22px}.dialog-title{font-size:43px;margin-bottom:15px}.dialog-description{color:var(--ink-3);font-size:13px;line-height:1.8}.prompt-item{padding:20px 0;border-bottom:1px solid var(--line)}.prompt-item h3{font-size:27px;margin-bottom:8px}.prompt-item p{font-size:12px;line-height:1.7;color:var(--ink-3);margin-bottom:12px}.prompt-item button{background:var(--ink);color:var(--paper);padding:9px 14px;border-radius:50px;font-size:10px}.copy-status{font-size:11px;line-height:1.6;color:var(--emerald);margin-top:14px}.prompt-copy{width:100%;min-height:100px;margin-top:10px;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:10px;font-family:var(--mono);font-size:10px}
+
+button{font:inherit;cursor:pointer}button.btn{border:0}button.link{background:transparent;border-top:0;border-left:0;border-right:0;cursor:pointer}button.pill-dark{border:0;cursor:pointer}a:focus-visible,button:focus-visible{outline:2px solid var(--teal);outline-offset:5px}.tap-play[hidden]{display:none}.close:focus-visible{outline:2px solid var(--teal)}
+
+</style>
+</head>
+<body>
+<main>
+<section aria-label="PEACOCK cinematic prompt library" class="hero" id="hero">
+<!-- hero.mp4 sits next to this file: plays once, holds on the last frame (fan fully open) -->
+<video aria-label="An Indian peacock lands on a bare branch and opens its full train" autoplay="" id="intro-video" muted="" playsinline="" preload="auto" src="hero.mp4"></video>
+<button class="tap-play" hidden="" id="play-intro" type="button">▶ Play intro</button>
+<div aria-hidden="true" class="ghost">Peacock</div>
+<nav aria-label="Main navigation" class="rv" style="--d:0">
+<a class="brand" href="#hero">
+<svg aria-hidden="true" fill="none" viewBox="0 0 32 32">
+<ellipse cx="16" cy="13" fill="var(--orange)" rx="9" ry="11"></ellipse>
+<ellipse cx="16" cy="13.5" fill="var(--emerald)" rx="6" ry="7.5"></ellipse>
+<ellipse cx="16" cy="14" fill="var(--teal)" rx="3.4" ry="4.2"></ellipse>
+<path d="M16 24v6" stroke="var(--ink)" stroke-linecap="round" stroke-width="1.6"></path>
+</svg>
+      PEACOCK
+    </a>
+<div class="links">
+<a data-library="Library" href="#library">LIBRARY</a><a data-library="Templates" href="#templates">TEMPLATES</a><a data-library="Prompts" href="#prompts">PROMPTS</a><a data-info="pricing" href="#pricing">PRICING</a>
+</div>
+<div class="nav-cta">
+<a data-info="signin" href="#">SIGN IN</a>
+<a class="pill-dark" data-library="Library" href="#">GET ACCESS</a>
+</div>
+</nav>
+<div class="copy">
+<p class="eyebrow rv" style="--d:2">CINEMATIC PROMPT LIBRARY</p>
+<h1 class="rv" style="--d:3">Websites that open<br/>in <em>full colour</em></h1>
+<p class="lede rv" style="--d:4">Scroll-driven templates and copy-paste prompts. Pick one, paste it into your AI, and ship a hero that stops the scroll.</p>
+<div class="actions rv" style="--d:5">
+<a class="btn" data-library="Library" href="#library">Get the library <span>→</span></a>
+<a class="link" href="#hero" id="watch-build">Watch a build ↗</a>
+</div>
+</div>
+<aside class="side">
+<div class="trust rv" style="--d:4">
+<div class="faces"><i></i><i></i><i></i><i></i></div>
+      BUILT FOR CREATORS WHO SHIP
+    </div>
+<div class="cards">
+<article class="card rv" style="--d:5">
+<div class="card-top"><span>PROMPTS</span><span>01</span></div>
+<!-- data-crop = x, y, size as fractions of the final video frame (size is a fraction of the width) -->
+<div class="thumb" data-crop="0.503,0.63,0.16"><canvas aria-label="Peacock head close-up" data-crop="0.503,0.63,0.16" height="480" width="480"></canvas><p>Every section lands on the first try</p></div>
+<div class="stat">Copy · Paste</div>
+<div class="dots"><b></b><b></b><b></b></div>
+</article>
+<article class="card rv" style="--d:6">
+<div class="card-top"><span>MOTION</span><span>02</span></div>
+<div class="thumb" data-crop="0.30,0.36,0.20"><canvas aria-label="Peacock eye-spot feathers" data-crop="0.30,0.36,0.20" height="480" width="480"></canvas><p>Smooth by default, on every device</p></div>
+<div class="stat">60fps</div>
+<div class="dots"><b></b><b></b><b></b></div>
+</article>
+</div>
+</aside>
+<div class="strip rv" style="--d:7">
+<span>SPECIES 03 <span class="latin">Pavo cristatus</span></span>
+<span class="hide-sm">DELHI NCR · 28.61° N</span>
+<button aria-label="Replay the peacock intro" class="replay" id="replay" type="button">replay</button>
+</div>
+</section>
+<!-- =========================================================
+     SECTION 02 — FIELD NOTES
+     ========================================================= -->
+<section class="notes" id="field-notes">
+<div class="n-head">
+<div>
+<p class="n-kicker observe"><b>02</b> FIELD NOTES — WHY A PEACOCK</p>
+<h2 class="observe" style="--n:1">It lands, it settles,<br/>then opens in <em>full colour.</em></h2>
+</div>
+<p class="observe" style="--n:2">A peacock doesn't show everything at once. It lands, settles, and only then opens the whole display in one move. That's how every template in this library is built: a calm start, then one reveal that does all the work.</p>
+</div>
+<div class="bento">
+<article class="tile feature observe">
+<span class="idx">NOTE 01 · ANATOMY</span>
+<h3>The tail isn't<br/>actually the tail</h3>
+<p>Those long display feathers are the train: elongated upper tail coverts that grow from the bird's back. The real tail feathers sit underneath, short and stiff, and prop the whole fan up when he displays.</p>
+<p class="lesson"><span>→</span> THE STRUCTURE HOLDS UP THE SHOW</p>
+<svg aria-hidden="true" class="dive" fill="none" viewBox="0 0 520 180">
+<path d="M0 150 H520" stroke="var(--diagram-line)" stroke-dasharray="3 6"></path>
+<path class="arc" d="M120 150 A 140 140 0 0 1 400 150" stroke="var(--orange)" stroke-width="1.6"></path>
+<path class="arc" d="M170 150 A 90 90 0 0 1 350 150" stroke="var(--emerald)" stroke-width="1.2"></path>
+<circle class="dot" cx="260" cy="150" fill="var(--teal)" r="5"></circle>
+<circle class="dot" cx="260" cy="150" r="14" stroke="var(--teal)" stroke-opacity=".45"></circle>
+<text fill="var(--diagram-label)" font-family="JetBrains Mono, monospace" font-size="10" letter-spacing="1.5" x="96" y="172">REST</text>
+<text fill="var(--diagram-label)" font-family="JetBrains Mono, monospace" font-size="10" letter-spacing="1.5" x="372" y="172">DISPLAY</text>
+</svg>
+</article>
+<article class="tile swatch observe" style="--n:1">
+<span class="idx">NOTE 02 · COLOUR</span>
+<h3>That blue isn't pigment</h3>
+<p>Peacock colour is structural: tiny crystal-like structures in the feathers bend light. Change the angle and the eye-spots shift from cobalt to emerald to bronze.</p>
+<div class="chip"><i></i><i></i><i></i></div>
+</article>
+<article class="tile observe" style="--n:2">
+<span class="idx">NOTE 03 · RENEWAL</span>
+<h3>A new train every year</h3>
+<p>After the breeding season he sheds the entire train and grows it back in time for the next one.</p>
+<p class="lesson"><span>→</span> REFRESH THE SHOW, KEEP THE BIRD</p>
+</article>
+<article class="tile wide observe" style="--n:3">
+<div>
+<span class="idx">NOTE 04 · HOME</span>
+<h3>India's national bird</h3>
+<p>The Indian peafowl has been India's national bird since 1963. Our hero animations borrow its timing: one moment of motion, one big reveal, then a calm, still page.</p>
+</div>
+<svg aria-hidden="true" class="eye" fill="none" viewBox="0 0 120 120">
+<circle cx="60" cy="60" r="58" stroke="var(--line)"></circle>
+<circle cx="60" cy="60" r="40" stroke="var(--line)"></circle>
+<ellipse cx="60" cy="62" fill="var(--orange)" rx="34" ry="42"></ellipse>
+<ellipse cx="60" cy="64" fill="var(--emerald)" rx="24" ry="30"></ellipse>
+<ellipse cx="60" cy="66" fill="var(--teal)" rx="13" ry="16"></ellipse>
+<ellipse cx="60" cy="67" fill="var(--eye-core)" rx="6" ry="7"></ellipse>
+</svg>
+</article>
+</div>
+<div class="specs observe">
+<div class="spec">
+<span class="k"><b>TRAIN</b><b>01</b></span>
+<div class="viz"><div class="ruler"></div></div>
+<strong>~1.5<em>m</em></strong>
+<span>Train length on a full-grown male, longer than his body.</span>
+</div>
+<div class="spec">
+<span class="k"><b>EYE-SPOTS</b><b>02</b></span>
+<div class="viz"><div class="spots"><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+<strong>150<em>+</em></strong>
+<span>Eye-spot feathers in a full adult train.</span>
+</div>
+<div class="spec">
+<span class="k"><b>COLOUR</b><b>03</b></span>
+<div class="viz"><div class="prism"></div></div>
+<strong>Zero</strong>
+<span>Blue pigment in the feathers. The shimmer is pure structure.</span>
+</div>
+<div class="spec big">
+<span class="k"><b>DISPLAY</b><b>04</b></span>
+<div class="viz"><svg aria-hidden="true" class="mini-dive" fill="none" viewBox="0 0 200 44"><path d="M30 42 A 70 40 0 0 1 170 42" stroke="var(--orange-2)" stroke-width="1.5"></path></svg></div>
+<strong>One fan</strong>
+<span>Lands, settles, then opens everything in one move.</span>
+</div>
+</div>
+<div class="n-cta observe">
+<p>Pick a template. Paste the prompt.<br/><em>Open it in full colour.</em></p>
+<a class="btn" data-library="Library" href="#library">Get the library <span>→</span></a>
+</div>
+</section>
+
+
+</main>
+<dialog id="library-dialog" aria-labelledby="library-title"><div class="dialog-top"><span class="mono">THE PEACOCK COLLECTION</span><button class="close" aria-label="Close library">×</button></div><h2 class="dialog-title" id="library-title">The library.</h2><p class="dialog-description">Three cinematic starting points. Yours to make extraordinary.</p><div id="prompt-list"></div><p class="copy-status" id="copy-status" role="status"></p></dialog>
+<dialog id="info-dialog" aria-labelledby="info-title"><div class="dialog-top"><span class="mono">PEACOCK</span><button class="close" aria-label="Close dialog">×</button></div><h2 class="dialog-title" id="info-title"></h2><p class="dialog-description" id="info-description"></p><button class="gold-pill" data-library="Library" style="margin-top:24px">Explore the collection <span class="circle-arrow" aria-hidden="true">↗</span></button></dialog>
+<script>
+'use strict';
+const REVEAL_AT = 6.0;
+const FAN_OPEN = 7.0;
+const hero = document.getElementById('hero');
+const video = document.getElementById('intro-video');
+const playButton = document.getElementById('play-intro');
+const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+let fallbackTimer;
+let started = false;
+let reducedSeek = false;
+function captureThumbnails(){
+ if(video.readyState < 2 || !video.videoWidth) return;
+ document.querySelectorAll('canvas[data-crop]').forEach(canvas=>{
+  try{const [x,y,size]=canvas.dataset.crop.split(',').map(Number);const ctx=canvas.getContext('2d');if(!ctx)return;const cropSize=size*video.videoWidth;ctx.drawImage(video,x*video.videoWidth-cropSize/2,y*video.videoHeight-cropSize/2,cropSize,cropSize,0,0,480,480);canvas.classList.add('is-ready');}catch(e){/* Keep the coloured placeholder if a frame is unavailable. */}
+ });
+}
+function reveal(){hero.classList.add('is-revealed');captureThumbnails();}
+function sampleBackdrop(){
+ try{const canvas=document.createElement('canvas');canvas.width=canvas.height=1;const ctx=canvas.getContext('2d');if(!ctx)return;ctx.drawImage(video,video.videoWidth*.94,video.videoHeight*.12,video.videoWidth*.04,video.videoHeight*.04,0,0,1,1);const p=ctx.getImageData(0,0,1,1).data;document.documentElement.style.setProperty('--bg',`rgb(${p[0]},${p[1]},${p[2]})`);document.documentElement.style.setProperty('--ghost',`rgb(${Math.round(p[0]*.8)},${Math.round(p[1]*.8)},${Math.round(p[2]*.8)})`);}catch(e){/* Cross-origin/file readback uses the specified CSS colours. */}
+}
+function armFallback(){clearTimeout(fallbackTimer);fallbackTimer=setTimeout(reveal,12000);}
+function reducedMotion(){video.pause();hero.classList.add('is-fanned');reveal();playButton.hidden=true;if(Number.isFinite(video.duration)&&video.duration>0){reducedSeek=true;video.currentTime=Math.max(0,video.duration-.05);}}
+function playIntro(){
+ if(motionQuery.matches){reducedMotion();return;}
+ video.muted=true;
+ const result=video.play();
+ if(result&&result.catch)result.catch(()=>{playButton.hidden=false;});
+}
+function start(){if(started)return;started=true;sampleBackdrop();playIntro();}
+video.addEventListener('loadeddata',start);video.addEventListener('canplay',start);setTimeout(()=>{if(video.paused&&!video.ended&&!motionQuery.matches&&!hero.classList.contains('is-playing'))playButton.hidden=false;},3000);document.addEventListener('touchstart',()=>{if(video.paused&&!video.ended&&!motionQuery.matches&&!hero.classList.contains('is-playing'))playIntro();},{once:true,passive:true});
+video.addEventListener('loadedmetadata',()=>{if(motionQuery.matches)reducedMotion();});
+video.addEventListener('playing',()=>{hero.classList.add('is-playing');playButton.hidden=true;});
+video.addEventListener('timeupdate',()=>{if(video.currentTime>=REVEAL_AT&&!hero.classList.contains('is-revealed'))reveal();if(video.currentTime>=FAN_OPEN)hero.classList.add('is-fanned');});
+video.addEventListener('ended',()=>{hero.classList.add('is-fanned');reveal();clearTimeout(fallbackTimer);});
+video.addEventListener('error',()=>{hero.classList.add('is-fanned');reveal();playButton.hidden=true;});
+video.addEventListener('seeked',()=>{if(reducedSeek){reducedSeek=false;captureThumbnails();}});
+function replay(){video.pause();hero.classList.remove('is-playing','is-revealed','is-fanned');document.querySelectorAll('canvas[data-crop]').forEach(c=>c.classList.remove('is-ready'));video.currentTime=0;armFallback();playIntro();}
+document.getElementById('replay').addEventListener('click',replay);
+document.getElementById('watch-build').addEventListener('click',event=>{event.preventDefault();hero.scrollIntoView({behavior:motionQuery.matches?'instant':'smooth'});replay();});
+playButton.addEventListener('click',playIntro);
+motionQuery.addEventListener('change',()=>{if(motionQuery.matches)reducedMotion();});
+armFallback();if(video.readyState>=2)start();if(motionQuery.matches)reducedMotion();
+if('IntersectionObserver' in window){const observer=new IntersectionObserver(entries=>{entries.forEach(entry=>{if(entry.isIntersecting){entry.target.classList.add('in-view');observer.unobserve(entry.target);}});},{threshold:.18});document.querySelectorAll('.observe').forEach(el=>observer.observe(el));}else{document.querySelectorAll('.observe').forEach(el=>el.classList.add('in-view'));}
+const prompts=[
+ {title:'The quiet arrival',label:'01 · CINEMATIC LANDING',text:'Build a cinematic landing page with a full-bleed nature video. Let the scene arrive before the interface. Reveal serif headlines, a restrained navigation and one warm gold call to action with staggered fade-ups as the subject settles. Use sage, deep green and cobalt. Honour reduced motion and keep every control accessible.'},
+ {title:'The extraordinary reveal',label:'02 · EDITORIAL PORTFOLIO',text:'Build an editorial creative portfolio. Begin with an oversized serif name behind a full-bleed visual. Reveal project titles with considered motion, then open into an asymmetrical grid of case studies. Pair emerald and ivory with bronze accents, generous whitespace and fine rules. Keep the mobile reading order natural and respect reduced motion.'},
+ {title:'A new beginning',label:'03 · PRODUCT DISPLAY',text:'Build a refined product showcase with a quiet opening and one dramatic reveal. Introduce the product first, then reveal its name, details and a clear call to action. Use cobalt, warm ivory and gold, serif headlines and compact mono labels. Follow with an unframed details section and a simple comparison band. Include accessible focus states and reduced-motion support.'}
+];
+const library=document.getElementById('library-dialog');
+const info=document.getElementById('info-dialog');
+const list=document.getElementById('prompt-list');
+prompts.forEach((prompt,i)=>{const item=document.createElement('article');item.className='prompt-item';item.innerHTML=`<div class="mono">${prompt.label}</div><h3>${prompt.title}</h3><p>${prompt.text}</p><button type="button" data-copy="${i}">Copy prompt ↗</button>`;list.append(item);});
+document.querySelectorAll('[data-library]').forEach(button=>button.addEventListener('click',event=>{event.preventDefault();info.close();document.getElementById('library-title').textContent=button.dataset.library==='Library'?'The library.':`${button.dataset.library}.`;document.getElementById('copy-status').textContent='';library.showModal();}));
+list.addEventListener('click',async event=>{const button=event.target.closest('[data-copy]');if(!button)return;const prompt=prompts[Number(button.dataset.copy)];if(!prompt)return;try{await navigator.clipboard.writeText(prompt.text);button.textContent='Copied ✓';document.getElementById('copy-status').textContent=`“${prompt.title}” copied. Ready for your next creation.`;setTimeout(()=>{button.textContent='Copy prompt ↗';},2400);}catch(e){document.getElementById('copy-status').textContent='Select and copy your prompt below.';let textarea=button.parentElement.querySelector('textarea');if(!textarea){textarea=document.createElement('textarea');textarea.className='prompt-copy';textarea.readOnly=true;textarea.setAttribute('aria-label','Prompt to copy');button.parentElement.append(textarea);}textarea.value=prompt.text;textarea.focus();textarea.select();}});
+document.querySelectorAll('[data-info]').forEach(button=>button.addEventListener('click',event=>{event.preventDefault();const signIn=button.dataset.info==='signin';document.getElementById('info-title').textContent=signIn?'Member access.':'A little possibility.';document.getElementById('info-description').textContent=signIn?'PEACOCK is a fictional library concept. Member accounts are not connected, but the sample collection is open to explore.':'PEACOCK is a fictional library concept, not a paid subscription. The three sample prompts are free to copy. No checkout, no payment.';info.showModal();}));
+document.querySelectorAll('dialog').forEach(dialog=>{dialog.querySelector('.close').addEventListener('click',()=>dialog.close());dialog.addEventListener('click',event=>{if(event.target===dialog){const bounds=dialog.getBoundingClientRect();if(event.clientX<bounds.left||event.clientX>bounds.right||event.clientY<bounds.top||event.clientY>bounds.bottom)dialog.close();}});});
+</script>
+</body>
+</html>
